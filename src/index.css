@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+body {
+  font-family: "Microsoft JhengHei", "微軟正黑體", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #38a169;
+  background-image: 
+      radial-gradient(#48bb78 20%, transparent 20%),
+      radial-gradient(#48bb78 20%, transparent 20%);
+  background-size: 50px 50px;
+  background-position: 0 0, 25px 25px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* 奇諾比奧 & 蘑菇王國配色 */
+.toad-red {
+  background-color: #E52521;
+}
+.toad-blue {
+  background-color: #0055B8;
+}
+.toad-cream {
+  background-color: #FFFDF0;
+}
+.toad-yellow {
+  background-color: #FBD100;
+}
+
+.retro-border {
+  border: 4px solid #000000;
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.toad-card-border {
+  border: 4px solid #000000;
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.input-large {
+  font-size: 1.15rem;
+  padding: 0.85rem 1rem;
+}
+
+.btn-touch {
+  transition: transform 0.08s, box-shadow 0.08s;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-touch:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+/* 奇諾比奧蘑菇風格日期標籤 */
+.mushroom-tag {
+  background-color: #FFFFFF;
+  border: 3px solid #000000;
+  color: #E52521;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  margin: 4px;
+  font-size: 1.05rem;
+  box-shadow: 3px 3px 0px #0055B8;
+}
+
+/* 圓點蘑菇帽子圖案裝飾 */
+.mushroom-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.95) 35%, transparent 36%);
+  background-size: 28px 28px;
+}

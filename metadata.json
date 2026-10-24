@@ -1,0 +1,6 @@
+{
+  "name": "奇諾比奧蘑菇冒險假單｜長輩請假通知",
+  "description": "奇諾比奧與蘑菇王國風格的長輩請假通知系統（DHGD請假系統），支援多日期選取、出席、交通車、原因、伙食快速設定與一鍵分享到 LINE。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
