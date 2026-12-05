@@ -11,6 +11,8 @@ import {
   Download,
   Smartphone
 } from 'lucide-react';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 interface HistoryItem {
   id: string;
@@ -475,17 +477,21 @@ export default function App() {
       <div className="max-w-md mx-auto relative pb-10">
         
         {/* Top Kingdom Bar */}
-        <div className="flex justify-between items-center mb-2 px-1">
+        <div className="flex justify-between items-center mb-2 px-1 gap-1.5 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="toad-yellow text-black font-extrabold px-3 py-1 rounded-lg retro-border text-xs md:text-sm flex items-center gap-1">
-              🍄 TOAD KINGDOM
+            <span className="toad-yellow text-black font-extrabold px-2.5 py-1 rounded-lg retro-border text-xs flex items-center gap-1">
+              🍄 TOAD
             </span>
-            <span className="toad-blue text-white font-extrabold px-3 py-1 rounded-lg retro-border text-xs md:text-sm flex items-center gap-1">
-              🌟 WORLD 1-1
+            <span className="toad-blue text-white font-extrabold px-2.5 py-1 rounded-lg retro-border text-xs flex items-center gap-1">
+              🌟 1-1
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <PWAInstallButton
+              variant="topbar"
+              onPlaySound={(type) => playSound(type)}
+            />
             <button
               onClick={() => {
                 playSound('coin');
@@ -1085,8 +1091,13 @@ export default function App() {
               </span>
             </div>
 
-            {/* Download Button */}
+            {/* Download & PWA Install Button */}
             <div className="mt-5 space-y-3">
+              <PWAInstallButton
+                variant="banner"
+                onPlaySound={(type) => playSound(type)}
+              />
+
               <a
                 href="/icon.jpg"
                 download="chipmunk-mushroom-icon.jpg"
@@ -1094,7 +1105,7 @@ export default function App() {
                   playSound('coin');
                   showToast('開始下載桌面圖標！🐿️');
                 }}
-                className="w-full toad-yellow text-black text-lg font-black py-3 rounded-2xl btn-touch retro-border flex items-center justify-center gap-2 hover:bg-yellow-400 block"
+                className="w-full bg-white text-black text-base font-black py-3 rounded-2xl btn-touch retro-border flex items-center justify-center gap-2 hover:bg-yellow-50 block"
               >
                 <Download className="w-5 h-5" /> 下載高畫質圖標 (JPG) 🪙
               </a>
@@ -1121,6 +1132,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <OfflineIndicator />
     </div>
   );
 }
