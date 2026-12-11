@@ -90,8 +90,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               </button>
 
               <img
-                src="/apple-touch-icon.png"
+                src="/wand-apple-touch-icon.png"
                 alt="DHGD請假系統"
+                referrerPolicy="no-referrer"
                 className="w-20 h-20 rounded-2xl border-4 border-black shadow-[4px_4px_0_#000] mx-auto mb-3"
               />
               <h3 className="text-xl font-black text-black mb-1">

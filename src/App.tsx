@@ -500,7 +500,7 @@ export default function App() {
               title="查看花栗鼠桌面圖標"
               className="bg-white text-black px-2.5 py-1.5 rounded-xl toad-card-border btn-touch flex items-center gap-1.5 hover:bg-yellow-50 text-xs font-black shadow-xs"
             >
-              <img src="/icon.jpg" alt="Icon" className="w-5 h-5 rounded-full object-cover border border-black" />
+              <img src="/wand-icon.jpg" alt="Icon" referrerPolicy="no-referrer" className="w-5 h-5 rounded-full object-cover border border-black" />
               <span>桌面圖標</span>
             </button>
             <button
@@ -548,8 +548,9 @@ export default function App() {
                   title="點擊查看/下載可愛花栗鼠桌面圖標 🐿️"
                 >
                   <img 
-                    src="/icon.jpg" 
-                    alt="可愛卡通花栗鼠拿著蘑菇" 
+                    src="/wand-icon.jpg" 
+                    alt="可愛卡通花栗鼠拿著仙女棒" 
+                    referrerPolicy="no-referrer"
                     className="w-20 h-20 md:w-24 md:h-24 rounded-full border-4 border-black shadow-[4px_4px_0_#000] bg-white object-cover transform transition-transform group-hover:scale-105 active:scale-95 ring-4 ring-yellow-300"
                   />
                   <span className="absolute -bottom-1 -right-1 bg-yellow-400 text-black text-xs font-black px-2 py-0.5 rounded-full border-2 border-black shadow-sm flex items-center gap-0.5">
@@ -1071,19 +1072,20 @@ export default function App() {
               <X className="w-6 h-6" />
             </button>
 
-            <div className="text-3xl mb-1">🐿️ 🍄 ✨</div>
+            <div className="text-3xl mb-1">🐿️ 🪄 ✨</div>
             <h2 className="text-2xl font-black text-black mb-1">
               可愛花栗鼠桌面圖標
             </h2>
             <p className="text-sm font-bold text-gray-600 mb-4">
-              花栗鼠抱著蘑菇的專屬桌面與手機 Icon
+              民俗圖案水粉童話風・花栗鼠拿著仙女棒專屬 Icon
             </p>
 
             {/* Icon Preview */}
             <div className="relative inline-block my-2">
               <img 
-                src="/icon.jpg" 
-                alt="可愛花栗鼠桌面圖標" 
+                src="/wand-icon.jpg" 
+                alt="可愛卡通花栗鼠拿著仙女棒" 
+                referrerPolicy="no-referrer"
                 className="w-48 h-48 rounded-3xl border-4 border-black shadow-[6px_6px_0px_#000] object-cover mx-auto ring-4 ring-yellow-400"
               />
               <span className="absolute -top-3 -right-3 bg-red-500 text-white text-xs font-black px-2.5 py-1 rounded-full border-2 border-black shadow">
@@ -1099,8 +1101,8 @@ export default function App() {
               />
 
               <a
-                href="/icon.jpg"
-                download="chipmunk-mushroom-icon.jpg"
+                href="/wand-icon.jpg"
+                download="chipmunk-wand-icon.jpg"
                 onClick={() => {
                   playSound('coin');
                   showToast('開始下載桌面圖標！🐿️');
