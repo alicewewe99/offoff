@@ -9,10 +9,40 @@ import {
   History, 
   Check, 
   Download,
-  Smartphone
+  Smartphone,
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+
+interface LeaveCase {
+  id: string;
+  name: string;
+  reason: string;
+  customReason: string;
+}
+
+interface TransportItem {
+  id: string;
+  status: string;
+  customStatus: string;
+  name: string;
+}
+
+interface NoteItem {
+  id: string;
+  text: string;
+  name: string;
+}
+
+const CASE_REASON_OPTIONS = [
+  '整天請假',
+  '下午上課',
+  '上午上課',
+  '門診',
+  '手動輸入',
+] as const;
 
 interface HistoryItem {
   id: string;
@@ -184,16 +214,24 @@ export default function App() {
   // Form states
   const [dateInput, setDateInput] = useState<string>(getFormattedDate(0));
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
-  const [name, setName] = useState<string>(() => localStorage.getItem('toad_elder_name') || '');
   const [rememberName, setRememberName] = useState<boolean>(() => localStorage.getItem('toad_remember_name') === 'true');
+  const [leaveCases, setLeaveCases] = useState<LeaveCase[]>(() => [
+    {
+      id: 'case-initial',
+      name: localStorage.getItem('toad_remember_name') === 'true' ? (localStorage.getItem('toad_elder_name') || '') : '',
+      reason: '',
+      customReason: '',
+    },
+  ]);
 
-  const [attendance, setAttendance] = useState<string>('');
-  const [otherAttendance, setOtherAttendance] = useState<string>('');
-  const [attendanceName, setAttendanceName] = useState<string>('');
-
-  const [transport, setTransport] = useState<string>('');
-  const [otherTransport, setOtherTransport] = useState<string>('');
-  const [transportName, setTransportName] = useState<string>('');
+  const [transportItems, setTransportItems] = useState<TransportItem[]>(() => [
+    {
+      id: 'transport-initial',
+      status: '',
+      customStatus: '',
+      name: '',
+    },
+  ]);
 
   const [reason, setReason] = useState<string>('');
   const [otherReason, setOtherReason] = useState<string>('');
@@ -203,8 +241,13 @@ export default function App() {
   const [otherFood, setOtherFood] = useState<string>('');
   const [foodName, setFoodName] = useState<string>('');
 
-  const [customNote, setCustomNote] = useState<string>('');
-  const [noteName, setNoteName] = useState<string>('');
+  const [noteItems, setNoteItems] = useState<NoteItem[]>(() => [
+    {
+      id: 'note-initial',
+      text: '',
+      name: '',
+    },
+  ]);
 
   // UI state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -222,16 +265,97 @@ export default function App() {
     }
   });
 
-  // Remember name
+  // Remember first case name
+  const firstCaseName = leaveCases[0]?.name || '';
   useEffect(() => {
     if (rememberName) {
-      localStorage.setItem('toad_elder_name', name);
+      localStorage.setItem('toad_elder_name', firstCaseName);
       localStorage.setItem('toad_remember_name', 'true');
     } else {
       localStorage.removeItem('toad_elder_name');
       localStorage.setItem('toad_remember_name', 'false');
     }
-  }, [name, rememberName]);
+  }, [firstCaseName, rememberName]);
+
+  const addLeaveCase = () => {
+    playSound('powerup');
+    setLeaveCases(prev => [
+      ...prev,
+      {
+        id: `case-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: '',
+        reason: '',
+        customReason: '',
+      },
+    ]);
+  };
+
+  const updateLeaveCase = (id: string, patch: Partial<LeaveCase>) => {
+    setLeaveCases(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const removeLeaveCase = (id: string) => {
+    playSound('pop');
+    setLeaveCases(prev => {
+      if (prev.length <= 1) {
+        return [{ id: prev[0].id, name: '', reason: '', customReason: '' }];
+      }
+      return prev.filter(item => item.id !== id);
+    });
+  };
+
+  const addTransportItem = () => {
+    playSound('powerup');
+    setTransportItems(prev => [
+      ...prev,
+      {
+        id: `transport-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        status: '',
+        customStatus: '',
+        name: '',
+      },
+    ]);
+  };
+
+  const updateTransportItem = (id: string, patch: Partial<TransportItem>) => {
+    setTransportItems(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const removeTransportItem = (id: string) => {
+    playSound('pop');
+    setTransportItems(prev => {
+      if (prev.length <= 1) {
+        return [{ id: prev[0].id, status: '', customStatus: '', name: '' }];
+      }
+      return prev.filter(item => item.id !== id);
+    });
+  };
+
+  const addNoteItem = () => {
+    playSound('powerup');
+    setNoteItems(prev => [
+      ...prev,
+      {
+        id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        text: '',
+        name: '',
+      },
+    ]);
+  };
+
+  const updateNoteItem = (id: string, patch: Partial<NoteItem>) => {
+    setNoteItems(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
+  };
+
+  const removeNoteItem = (id: string) => {
+    playSound('pop');
+    setNoteItems(prev => {
+      if (prev.length <= 1) {
+        return [{ id: prev[0].id, text: '', name: '' }];
+      }
+      return prev.filter(item => item.id !== id);
+    });
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -273,19 +397,16 @@ export default function App() {
   const applyPreset = (type: 'all_day' | 'morning' | 'afternoon') => {
     playSound('coin');
     if (type === 'all_day') {
-      setAttendance('整天請假 💤');
-      setTransport('整天不用載 🚫');
+      setTransportItems(prev => prev.map((item, idx) => idx === 0 ? { ...item, status: '整天不用載 🚫', customStatus: '' } : item));
       setFood('不吃午餐 ❌');
       if (!reason) setReason('想休息 🏠');
       showToast('已套用【整天請假】設定 💤');
     } else if (type === 'morning') {
-      setAttendance('下午上課 🌅');
-      setTransport('早上不用載 ☀️');
+      setTransportItems(prev => prev.map((item, idx) => idx === 0 ? { ...item, status: '早上不用載 ☀️', customStatus: '' } : item));
       setFood('不吃午餐 ❌');
       showToast('已套用【上午請假】設定 ☀️');
     } else if (type === 'afternoon') {
-      setAttendance('上午上課 ☀️');
-      setTransport('下午不用載 🌅');
+      setTransportItems(prev => prev.map((item, idx) => idx === 0 ? { ...item, status: '下午不用載 🌅', customStatus: '' } : item));
       setFood('吃午餐 🍚');
       showToast('已套用【下午請假】設定 🌅');
     }
@@ -294,28 +415,40 @@ export default function App() {
   const clearForm = () => {
     playSound('pop');
     setSelectedDates([]);
-    if (!rememberName) setName('');
-    setAttendance('');
-    setOtherAttendance('');
-    setAttendanceName('');
-    setTransport('');
-    setOtherTransport('');
-    setTransportName('');
+    setLeaveCases([
+      {
+        id: `case-${Date.now()}`,
+        name: rememberName ? (leaveCases[0]?.name || '') : '',
+        reason: '',
+        customReason: '',
+      },
+    ]);
+    setTransportItems([
+      {
+        id: `transport-${Date.now()}`,
+        status: '',
+        customStatus: '',
+        name: '',
+      },
+    ]);
     setReason('');
     setOtherReason('');
     setReasonName('');
     setFood('');
     setOtherFood('');
     setFoodName('');
-    setCustomNote('');
-    setNoteName('');
+    setNoteItems([
+      {
+        id: `note-${Date.now()}`,
+        text: '',
+        name: '',
+      },
+    ]);
     showToast('已清空表單 🧹');
   };
 
-  // Live preview message calculation (matches original DHGD template exactly)
+  // Live preview message calculation
   const generatedMessage = useMemo(() => {
-    const finalAttendance = attendance === '自填' ? otherAttendance.trim() : attendance;
-    const finalTransport = transport === '自填' ? otherTransport.trim() : transport;
     const finalReason = reason === '自填' ? otherReason.trim() : reason;
     const finalFood = food === '自填' ? otherFood.trim() : food;
 
@@ -325,18 +458,34 @@ export default function App() {
 
     let preview = `【長輩請假通知 🍄 ✨ 🌟】\n\n📅 日期：${formattedDates}`;
 
-    if (name.trim()) {
-      preview += `\n👤 個案：${name.trim()}`;
+    const formattedCases = leaveCases
+      .map((item) => {
+        const trimmedName = item.name.trim();
+        const resolvedReason = item.reason === '手動輸入' ? item.customReason.trim() : item.reason;
+        if (!trimmedName && !resolvedReason) return null;
+        if (trimmedName && resolvedReason) return `${trimmedName}－${resolvedReason}`;
+        return trimmedName || resolvedReason;
+      })
+      .filter((line): line is string => line !== null);
+
+    if (formattedCases.length > 0) {
+      preview += `\n👤 請假個案：\n${formattedCases.map((line, idx) => `${idx + 1}. ${line}`).join('\n')}`;
     }
 
-    if (finalAttendance) {
-      preview += `\n🏫 出席：${finalAttendance}`;
-      if (attendanceName.trim()) preview += `（${attendanceName.trim()}）`;
+    const formattedTransports = transportItems
+      .map((item) => {
+        const resolvedStatus = item.status === '自填' ? item.customStatus.trim() : item.status;
+        const trimmedName = item.name.trim();
+        if (!resolvedStatus && !trimmedName) return null;
+        if (resolvedStatus && trimmedName) return `${resolvedStatus}（${trimmedName}）`;
+        return resolvedStatus || trimmedName;
+      })
+      .filter((line): line is string => line !== null);
+
+    if (formattedTransports.length > 0) {
+      preview += `\n🚐 交通車：\n${formattedTransports.map((line, idx) => `${idx + 1}. ${line}`).join('\n')}`;
     }
-    if (finalTransport) {
-      preview += `\n🚐 交通車：${finalTransport}`;
-      if (transportName.trim()) preview += `（${transportName.trim()}）`;
-    }
+
     if (finalReason) {
       preview += `\n📝 原因：${finalReason}`;
       if (reasonName.trim()) preview += `（${reasonName.trim()}）`;
@@ -345,29 +494,32 @@ export default function App() {
       preview += `\n🍱 伙食：${finalFood}`;
       if (foodName.trim()) preview += `（${foodName.trim()}）`;
     }
-    if (customNote.trim()) {
-      preview += `\n📌 備註：${customNote.trim()}`;
-      if (noteName.trim()) preview += `（${noteName.trim()}）`;
+
+    const formattedNotes = noteItems
+      .map((item) => {
+        const trimmedText = item.text.trim();
+        const trimmedName = item.name.trim();
+        if (!trimmedText) return null;
+        return trimmedName ? `${trimmedText}（${trimmedName}）` : trimmedText;
+      })
+      .filter((line): line is string => line !== null);
+
+    if (formattedNotes.length > 0) {
+      preview += `\n📌 備註：\n${formattedNotes.map((line, idx) => `${idx + 1}. ${line}`).join('\n')}`;
     }
 
     return preview;
   }, [
     selectedDates, 
-    name, 
-    attendance, 
-    otherAttendance, 
-    attendanceName, 
-    transport, 
-    otherTransport, 
-    transportName, 
+    leaveCases, 
+    transportItems, 
     reason, 
     otherReason, 
     reasonName, 
     food, 
     otherFood, 
     foodName, 
-    customNote, 
-    noteName
+    noteItems
   ]);
 
   const handleGenerate = () => {
@@ -377,14 +529,21 @@ export default function App() {
       return;
     }
 
-    if (attendance === '自填' && !otherAttendance.trim()) {
+    const incompleteCaseIndex = leaveCases.findIndex(
+      (item) => item.reason === '手動輸入' && !item.customReason.trim()
+    );
+    if (incompleteCaseIndex !== -1) {
       playSound('error');
-      showAlert('請寫下自訂的出席情形！🏫');
+      showAlert(`第 ${incompleteCaseIndex + 1} 位個案請手動輸入請假原因！📝`);
       return;
     }
-    if (transport === '自填' && !otherTransport.trim()) {
+
+    const incompleteTransportIndex = transportItems.findIndex(
+      (item) => item.status === '自填' && !item.customStatus.trim()
+    );
+    if (incompleteTransportIndex !== -1) {
       playSound('error');
-      showAlert('請寫下自訂的交通需求！🚐');
+      showAlert(`第 ${incompleteTransportIndex + 1} 筆交通車請寫下自訂的交通需求！🚐`);
       return;
     }
     if (reason === '自填' && !otherReason.trim()) {
@@ -401,12 +560,14 @@ export default function App() {
     playSound('win');
     setShowResultModal(true);
 
+    const caseNames = leaveCases.map((item) => item.name.trim()).filter(Boolean);
+
     // Save to history
     const newItem: HistoryItem = {
       id: Date.now().toString(),
       time: new Date().toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
       dates: selectedDates.map(d => formatDateDisplay(d)).join('、'),
-      name: name.trim() || '長輩',
+      name: caseNames.length > 0 ? caseNames.join('、') : '長輩',
       content: generatedMessage
     };
     const nextHistory = [newItem, ...history.slice(0, 9)];
@@ -657,13 +818,13 @@ export default function App() {
               </div>
             </div>
 
-            {/* 2. 長輩姓名 (選填) */}
+            {/* 2. 請假個案（可條列新增） */}
             <div className="bg-[#F0F7FF] p-4 rounded-2xl toad-card-border">
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xl md:text-2xl font-black text-black flex items-center gap-1">
-                  👤 第二步：長輩姓名 <span className="text-xs md:text-sm font-bold text-gray-500">（可不選）</span>
+              <div className="flex items-center justify-between mb-3 gap-2">
+                <label className="block text-xl md:text-2xl font-black text-black flex items-center gap-1 flex-wrap">
+                  👤 第二步：請假個案 <span className="text-xs md:text-sm font-bold text-gray-500">（可條列新增）</span>
                 </label>
-                <label className="flex items-center gap-1 text-xs font-bold text-gray-700 cursor-pointer bg-white px-2 py-1 rounded-lg border border-black">
+                <label className="flex items-center gap-1 text-xs font-bold text-gray-700 cursor-pointer bg-white px-2 py-1 rounded-lg border border-black shrink-0">
                   <input
                     type="checkbox"
                     checked={rememberName}
@@ -673,109 +834,188 @@ export default function App() {
                     }}
                     className="accent-blue-600 w-4 h-4"
                   />
-                  <span>記住姓名</span>
+                  <span>記住首位</span>
                 </label>
               </div>
-              <input 
-                type="text" 
-                value={name}
-                onChange={(e) => {
-                  playSound('pop');
-                  setName(e.target.value);
-                }}
-                placeholder="請輸入名字（例如：王大明）" 
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-black text-black bg-white"
-              />
-            </div>
 
-            {/* 3. 出席情形 */}
-            <div className="bg-[#FFFDF0] p-4 rounded-2xl toad-card-border">
-              <label className="block text-xl md:text-2xl font-black text-black mb-2 flex items-center gap-1">
-                🏫 出席情形 <span className="text-xs md:text-sm font-bold text-gray-500">（可不選）</span>：
-              </label>
-              <select 
-                value={attendance} 
-                onChange={(e) => {
-                  playSound('toadJump');
-                  setAttendance(e.target.value);
-                }}
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none bg-white font-black text-black mb-2"
+              <div className="space-y-3">
+                {leaveCases.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="bg-white p-3.5 rounded-2xl border-2 border-black shadow-[3px_3px_0px_#0055B8] space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="toad-blue text-white text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-black">
+                        個案 {index + 1}
+                      </span>
+                      {(leaveCases.length > 1 || item.name || item.reason || item.customReason) && (
+                        <button
+                          type="button"
+                          onClick={() => removeLeaveCase(item.id)}
+                          title={leaveCases.length > 1 ? '刪除此個案' : '清除此筆'}
+                          className="text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg border border-red-300 text-xs font-black flex items-center gap-1 btn-touch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{leaveCases.length > 1 ? '刪除' : '清除'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="block text-sm font-black text-gray-800 mb-1">
+                        個案姓名
+                      </span>
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) => {
+                          playSound('pop');
+                          updateLeaveCase(item.id, { name: e.target.value });
+                        }}
+                        placeholder="請輸入名字（例如：王大明）"
+                        className="w-full input-large border-2 border-black rounded-xl focus:outline-none font-black text-black bg-[#FAF9F5] focus:bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <span className="block text-sm font-black text-gray-800 mb-1.5">
+                        請假原因
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {CASE_REASON_OPTIONS.map((option) => {
+                          const isSelected = item.reason === option;
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => {
+                                playSound('toadJump');
+                                updateLeaveCase(item.id, {
+                                  reason: isSelected ? '' : option,
+                                  customReason: option === '手動輸入' && !isSelected ? item.customReason : '',
+                                });
+                              }}
+                              className={`px-3 py-2 rounded-xl border-2 border-black text-sm md:text-base font-black btn-touch ${
+                                isSelected
+                                  ? 'toad-yellow text-black shadow-[2px_2px_0px_#000]'
+                                  : 'bg-[#FAF9F5] text-gray-800 hover:bg-yellow-50'
+                              }`}
+                            >
+                              {option}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {item.reason === '手動輸入' && (
+                        <input
+                          type="text"
+                          value={item.customReason}
+                          onChange={(e) => {
+                            playSound('pop');
+                            updateLeaveCase(item.id, { customReason: e.target.value });
+                          }}
+                          placeholder="請手動輸入請假原因..."
+                          className="mt-2 w-full input-large border-2 border-black rounded-xl focus:outline-none font-black text-black bg-white"
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addLeaveCase}
+                className="mt-3 w-full toad-yellow text-black text-lg font-black py-3 rounded-2xl btn-touch toad-card-border hover:bg-yellow-400 flex items-center justify-center gap-1.5"
               >
-                <option value="">-- 不變更 / 不選擇 🍄 --</option>
-                <option value="上午上課 ☀️">上午上課 ☀️</option>
-                <option value="下午上課 🌅">下午上課 🌅</option>
-                <option value="整天請假 💤">整天請假 💤</option>
-                <option value="自填">✏️ 想要自己寫內容...</option>
-              </select>
-              {attendance === '自填' && (
-                <div className="mb-2">
-                  <input 
-                    type="text" 
-                    value={otherAttendance}
-                    onChange={(e) => {
-                      playSound('pop');
-                      setOtherAttendance(e.target.value);
-                    }}
-                    placeholder="手寫出席狀況..." 
-                    className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-black text-black bg-white"
-                  />
-                </div>
-              )}
-              <input 
-                type="text" 
-                value={attendanceName}
-                onChange={(e) => {
-                  playSound('pop');
-                  setAttendanceName(e.target.value);
-                }}
-                placeholder="👤 自填此項目姓名（選填）" 
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-bold text-black bg-white text-base"
-              />
+                <Plus className="w-5 h-5 stroke-[3]" />
+                <span>新增個案 🪙</span>
+              </button>
             </div>
 
-            {/* 4. 交通車 */}
+            {/* 3. 交通車（可逐項新增） */}
             <div className="bg-[#F2FDF4] p-4 rounded-2xl toad-card-border">
-              <label className="block text-xl md:text-2xl font-black text-black mb-2 flex items-center gap-1">
-                🚐 交通車 <span className="text-xs md:text-sm font-bold text-gray-500">（可不選）</span>：
+              <label className="block text-xl md:text-2xl font-black text-black mb-3 flex items-center gap-1 flex-wrap">
+                🚐 交通車 <span className="text-xs md:text-sm font-bold text-gray-500">（可逐項新增）</span>：
               </label>
-              <select 
-                value={transport} 
-                onChange={(e) => {
-                  playSound('toadJump');
-                  setTransport(e.target.value);
-                }}
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none bg-white font-black text-black mb-2"
+
+              <div className="space-y-3">
+                {transportItems.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="bg-white p-3.5 rounded-2xl border-2 border-black shadow-[3px_3px_0px_#15803d] space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-black">
+                        交通車 {index + 1}
+                      </span>
+                      {(transportItems.length > 1 || item.status || item.customStatus || item.name) && (
+                        <button
+                          type="button"
+                          onClick={() => removeTransportItem(item.id)}
+                          title={transportItems.length > 1 ? '刪除此筆交通車' : '清除此筆'}
+                          className="text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg border border-red-300 text-xs font-black flex items-center gap-1 btn-touch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{transportItems.length > 1 ? '刪除' : '清除'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <select
+                      value={item.status}
+                      onChange={(e) => {
+                        playSound('toadJump');
+                        updateTransportItem(item.id, {
+                          status: e.target.value,
+                          customStatus: e.target.value === '自填' ? item.customStatus : '',
+                        });
+                      }}
+                      className="w-full input-large border-2 border-black rounded-xl focus:outline-none bg-[#FAF9F5] focus:bg-white font-black text-black"
+                    >
+                      <option value="">-- 不變更 / 不選擇 🍄 --</option>
+                      <option value="早上不用載 ☀️">早上不用載 ☀️</option>
+                      <option value="下午不用載 🌅">下午不用載 🌅</option>
+                      <option value="整天不用載 🚫">整天不用載 🚫</option>
+                      <option value="自填">✏️ 想要自己寫內容...</option>
+                    </select>
+
+                    {item.status === '自填' && (
+                      <input
+                        type="text"
+                        value={item.customStatus}
+                        onChange={(e) => {
+                          playSound('pop');
+                          updateTransportItem(item.id, { customStatus: e.target.value });
+                        }}
+                        placeholder="手寫交通車狀況..."
+                        className="w-full input-large border-2 border-black rounded-xl focus:outline-none font-black text-black bg-white"
+                      />
+                    )}
+
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => {
+                        playSound('pop');
+                        updateTransportItem(item.id, { name: e.target.value });
+                      }}
+                      placeholder="👤 自填此項目姓名（選填）"
+                      className="w-full input-large border-2 border-black rounded-xl focus:outline-none font-bold text-black bg-[#FAF9F5] focus:bg-white text-base"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addTransportItem}
+                className="mt-3 w-full toad-yellow text-black text-lg font-black py-3 rounded-2xl btn-touch toad-card-border hover:bg-yellow-400 flex items-center justify-center gap-1.5"
               >
-                <option value="">-- 不變更 / 不選擇 🍄 --</option>
-                <option value="早上不用載 ☀️">早上不用載 ☀️</option>
-                <option value="下午不用載 🌅">下午不用載 🌅</option>
-                <option value="整天不用載 🚫">整天不用載 🚫</option>
-                <option value="自填">✏️ 想要自己寫內容...</option>
-              </select>
-              {transport === '自填' && (
-                <div className="mb-2">
-                  <input 
-                    type="text" 
-                    value={otherTransport}
-                    onChange={(e) => {
-                      playSound('pop');
-                      setOtherTransport(e.target.value);
-                    }}
-                    placeholder="手寫交通車狀況..." 
-                    className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-black text-black bg-white"
-                  />
-                </div>
-              )}
-              <input 
-                type="text" 
-                value={transportName}
-                onChange={(e) => {
-                  playSound('pop');
-                  setTransportName(e.target.value);
-                }}
-                placeholder="👤 自填此項目姓名（選填）" 
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-bold text-black bg-white text-base"
-              />
+                <Plus className="w-5 h-5 stroke-[3]" />
+                <span>新增交通車項目 🪙</span>
+              </button>
             </div>
 
             {/* 5. 請假原因 */}
@@ -873,31 +1113,67 @@ export default function App() {
               />
             </div>
 
-            {/* 7. 📌 開頭自選欄位 */}
+            {/* 6. 📌 備註說明（可逐項新增） */}
             <div className="bg-[#F8F0FF] p-4 rounded-2xl toad-card-border">
-              <label className="block text-xl md:text-2xl font-black text-black mb-2 flex items-center gap-1">
-                📌 備註說明 <span className="text-xs md:text-sm font-bold text-gray-500">（有需要再寫）</span>：
+              <label className="block text-xl md:text-2xl font-black text-black mb-3 flex items-center gap-1 flex-wrap">
+                📌 備註說明 <span className="text-xs md:text-sm font-bold text-gray-500">（可逐項新增）</span>：
               </label>
-              <input 
-                type="text" 
-                value={customNote}
-                onChange={(e) => {
-                  playSound('pop');
-                  setCustomNote(e.target.value);
-                }}
-                placeholder="例如：會晚一點點到 🌟" 
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-black text-black mb-2 bg-white"
-              />
-              <input 
-                type="text" 
-                value={noteName}
-                onChange={(e) => {
-                  playSound('pop');
-                  setNoteName(e.target.value);
-                }}
-                placeholder="👤 自填此項目姓名（選填）" 
-                className="w-full input-large border-2 border-black rounded-2xl focus:outline-none font-bold text-black bg-white text-base"
-              />
+
+              <div className="space-y-3">
+                {noteItems.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="bg-white p-3.5 rounded-2xl border-2 border-black shadow-[3px_3px_0px_#7e22ce] space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="bg-purple-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-black">
+                        備註 {index + 1}
+                      </span>
+                      {(noteItems.length > 1 || item.text || item.name) && (
+                        <button
+                          type="button"
+                          onClick={() => removeNoteItem(item.id)}
+                          title={noteItems.length > 1 ? '刪除此筆備註' : '清除此筆'}
+                          className="text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg border border-red-300 text-xs font-black flex items-center gap-1 btn-touch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{noteItems.length > 1 ? '刪除' : '清除'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      type="text"
+                      value={item.text}
+                      onChange={(e) => {
+                        playSound('pop');
+                        updateNoteItem(item.id, { text: e.target.value });
+                      }}
+                      placeholder="例如：會晚一點點到 🌟"
+                      className="w-full input-large border-2 border-black rounded-xl focus:outline-none font-black text-black bg-[#FAF9F5] focus:bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(e) => {
+                        playSound('pop');
+                        updateNoteItem(item.id, { name: e.target.value });
+                      }}
+                      placeholder="👤 自填此項目姓名（選填）"
+                      className="w-full input-large border-2 border-black rounded-xl focus:outline-none font-bold text-black bg-[#FAF9F5] focus:bg-white text-base"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addNoteItem}
+                className="mt-3 w-full toad-yellow text-black text-lg font-black py-3 rounded-2xl btn-touch toad-card-border hover:bg-yellow-400 flex items-center justify-center gap-1.5"
+              >
+                <Plus className="w-5 h-5 stroke-[3]" />
+                <span>新增備註項目 🪙</span>
+              </button>
             </div>
 
             {/* 即時預覽區 */}
